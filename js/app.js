@@ -68,6 +68,16 @@
     items: C.CANALS.map(c => ({ t: 'line', canal: 1, k: c.k, bn: c.bn, en: c.en, path: c.path, m: c.path[Math.floor((c.path.length - 1) / 2)], c: c.c || [], d: c.d, n: c.n }))
   });
   Object.entries(T.TRADE).forEach(([k, v]) => { GEN[k] = Object.assign({ accent: '#f7d36b', soft: mix(v.color, '#ffffff', 0.72) }, v); });
+  const RS = window.WM_RES || {};
+  Object.entries(RS).forEach(([k, v]) => {
+    const g = Object.assign({ accent: '#f7d36b', soft: mix(v.color, '#ffffff', 0.74) }, v);
+    if (v.ranks) {
+      g.noSoft = true; g.rankOf = {};
+      v.ranks.forEach(([iso, val], i) => { g.rankOf[iso] = { i: i + 1, val, fill: mix(v.color, '#ffffff', 0.08 + 0.5 * (v.ranks.length > 1 ? i / (v.ranks.length - 1) : 0)) }; });
+      (v.others || []).forEach(iso => { if (!g.rankOf[iso]) g.rankOf[iso] = { i: 0, val: '', fill: mix(v.color, '#ffffff', 0.7) }; });
+    }
+    GEN[k] = g;
+  });
   GEN.zones.noSoft = true;
   GEN.straits.legendNote = 'জুম করলে সব প্রণালীর নাম দেখা যাবে।';
   GEN.canals.legendNote = 'খালগুলো ছোট — চিহ্নে ক্লিক করুন বা জুম করুন।';
@@ -120,6 +130,7 @@
     if (isGen(mode)) {
       const g = GEN[mode];
       if (HL.has(id)) return g.accent;
+      if (g.rankOf && g.rankOf[id]) return tone(g.rankOf[id].fill, tn(id), 0.18);
       if (SOFT.has(id)) return tone(g.soft, tn(id), 0.35);
       return tone(OTHER_LAND, tn(id), 0.45);
     }
@@ -192,6 +203,7 @@
     let h = '<b>' + esc(r.bn || id) + '</b><small>' + esc(r.en || '') + '</small>';
     if (ORG[mode]) { const m = ORG[mode][id]; if (m) h += '<br><span class="tsub">' + esc(m.g.label) + (m.y ? ' — ' + esc(bn(m.y)) : '') + '</span>'; }
     else if (mode === 'countries' && r.cap) h += '<br><span class="tsub">রাজধানী: ' + esc(short(r.cap.split(',')[0])) + '</span>';
+    else if (isGen(mode) && GEN[mode].rankOf && GEN[mode].rankOf[id]) { const rk = GEN[mode].rankOf[id]; h += '<br><span class="tsub">' + (rk.i ? 'বিশ্বে ' + bn(rk.i) + ' নম্বর' : 'অন্যতম প্রধান উৎপাদক') + (rk.val ? ' — ' + esc(rk.val) : '') + '</span>'; }
     else if (isGen(mode) && SOFT.has(id)) { const its = GEN[mode].items.filter(it => (it.c || []).includes(id)).map(it => short(it.bn)); if (its.length) h += '<br><span class="tsub">' + esc(its.slice(0, 4).join(', ')) + (its.length > 4 ? ' …' : '') + '</span>'; }
     return h;
   }
@@ -285,7 +297,7 @@
       });
     } else if (isGen(mode)) {
       renderItems(GEN[mode]);
-      countryLabels([...SOFT], 2, 'dim');
+      countryLabels(GEN[mode].rankOf ? Object.keys(GEN[mode].rankOf) : [...SOFT], 2, 'dim');
     } else if (ORG[mode]) {
       const ids = Object.keys(ORG[mode]).filter(i => !['eu', 'au'].includes(ORG[mode][i].g.key));
       countryLabels(ids, ids.length <= 35 ? 2 : 1);
@@ -416,6 +428,7 @@
     } else if (isGen(mode)) {
       const g = GEN[mode]; title = g.title;
       h = (g.legend || []).map(([t, c, l]) => sw(c, esc(l), t === 'line' ? 'ln' : t === 'dash' ? 'ln dash' : t === 'pt' ? 'dot' : t === 'ring' ? 'ring' : t === 'zone' ? 'zone' : t === 'dia' ? 'dia' : '')).join('');
+      if (g.ranks) h += '<div class="row"><span class="sw grad" style="background:linear-gradient(90deg,' + mix(g.color, '#ffffff', 0.08) + ',' + mix(g.color, '#ffffff', 0.58) + ')"></span>শীর্ষ দেশ (গাঢ় = বেশি)</div>' + (g.others ? sw(mix(g.color, '#ffffff', 0.7), 'অন্যান্য প্রধান উৎপাদক') : '');
       if (!g.legend || !g.legend.some(x => x[0] === 'fill')) h += (g.noSoft ? '' : sw(g.soft, 'সংশ্লিষ্ট দেশ')) + sw(g.accent, 'নির্বাচিত বিষয়ের দেশ');
       note = g.legendNote || 'নামবিহীন চিহ্নে ক্লিক করুন বা জুম করলে নাম দেখা যাবে।';
     } else if (ORG[mode]) {
@@ -467,8 +480,15 @@
     }
     if (isGen(mode)) {
       const g = GEN[mode]; head(g.title, g.en);
-      let h = '<p class="lead">' + esc(g.lead) + '</p>' + stats(g.stats) + sec('মূল তথ্য', list(g.facts)) + sec('পরীক্ষার জন্য মনে রাখুন', '<div class="exam">' + list(g.exam) + '</div>');
-      h += sec('তালিকা (ক্লিক করুন)', '<div class="chips">' + g.items.map((it, i) => '<span class="chip" data-it="' + i + '"><i style="background:' + itemColor(g, it) + '"></i>' + (it.rank ? bn(it.rank) + '. ' : '') + esc(short(it.bn)) + '</span>').join('') + '</div>');
+      let h = '<p class="lead">' + esc(g.lead) + '</p>' + stats(g.stats);
+      const tail = sec('মূল তথ্য', list(g.facts)) + sec('পরীক্ষার জন্য মনে রাখুন', '<div class="exam">' + list(g.exam) + '</div>');
+      if (!g.ranks) h += tail;
+      if (g.ranks) {
+        let t = '<table class="ranks">' + g.ranks.map(([iso, val], i) => '<tr data-c="' + iso + '"><td class="rk"><b style="background:' + g.rankOf[iso].fill + '">' + bn(i + 1) + '</b></td><td>' + esc(short((CB[iso] || {}).bn || iso)) + '</td><td class="vl">' + esc(val) + '</td></tr>').join('') + '</table>';
+        if (g.others && g.others.length) t += '<div class="grp-label" style="margin-top:10px"><i style="background:' + mix(g.color, '#ffffff', 0.7) + '"></i>অন্যান্য প্রধান উৎপাদক</div>' + chipsFor(g.others);
+        h += sec(esc(g.rankTitle || 'শীর্ষ দেশ'), t) + tail;
+      }
+      h += sec(RS[mode] ? 'খনি/ক্ষেত্র/অঞ্চল (ক্লিক করুন)' : 'তালিকা (ক্লিক করুন)', '<div class="chips">' + g.items.map((it, i) => '<span class="chip" data-it="' + i + '"><i style="background:' + itemColor(g, it) + '"></i>' + (it.rank ? bn(it.rank) + '. ' : '') + esc(short(it.bn)) + '</span>').join('') + '</div>');
       body.innerHTML = h + sec('আরও পড়ুন', res(g.res)) + foot; return;
     }
     const t = C.TOPICS[mode]; if (!t) return;
@@ -487,6 +507,7 @@
   }
 
   $('#rpBody').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-c]'); if (tr) { selectCountry(tr.dataset.c, true); return; }
     const c = e.target.closest('.chip'); if (!c) return;
     if (c.dataset.c) selectCountry(c.dataset.c, true);
     else if (c.dataset.o) showOcean(c.dataset.o, true);
@@ -514,6 +535,7 @@
       else if (m && m.g.key === 'au') h += '<div class="memnote no">জি-২০-এ সরাসরি সদস্য নয়; আফ্রিকান ইউনিয়নের মাধ্যমে প্রতিনিধিত্ব</div>';
       else h += '<div class="memnote no">' + esc(o.bn) + '-এর সদস্য নয়</div>';
     }
+    if (isGen(mode) && GEN[mode].rankOf && GEN[mode].rankOf[id]) { const rk = GEN[mode].rankOf[id]; h += '<div class="memnote">' + esc(GEN[mode].title) + ': ' + (rk.i ? 'বিশ্বে <b>' + bn(rk.i) + '</b> নম্বর' : 'অন্যতম প্রধান উৎপাদক') + (rk.val ? ' — ' + esc(rk.val) : '') + '</div>'; }
     if (isGen(mode)) {
       const its = GEN[mode].items.map((it, i) => [it, i]).filter(([it]) => (it.c || []).includes(id));
       if (its.length) h += sec('এ দেশ সংশ্লিষ্ট — ' + esc(GEN[mode].title), '<div class="chips">' + its.map(([it, i]) => '<span class="chip" data-it="' + i + '"><i style="background:' + itemColor(GEN[mode], it) + '"></i>' + esc(short(it.bn)) + '</span>').join('') + '</div>');

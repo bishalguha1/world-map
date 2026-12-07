@@ -12,7 +12,17 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="t1">বিশ্ব <b>মানচিত্র</b></span><span class="t2">বিসিএস ও সরকারি চাকরির প্রস্তুতি</span></div>
+    <div class="brand"><span class="t1">বিশ্ব <b>মানচিত্র</b></span><span class="compass" title="দিক নির্দেশক">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="#fff" stroke="#1b2a3d" stroke-width="2"/>
+        <circle cx="32" cy="32" r="23" fill="none" stroke="#c9d6e3" stroke-width="1"/>
+        <g stroke="#9fb2c8" stroke-width="1.2"><line x1="32" y1="5" x2="32" y2="10"/><line x1="32" y1="54" x2="32" y2="59"/><line x1="5" y1="32" x2="10" y2="32"/><line x1="54" y1="32" x2="59" y2="32"/></g>
+        <polygon points="32,9 37,32 32,29 27,32" fill="#d9443b"/>
+        <polygon points="32,55 27,32 32,35 37,32" fill="#1b2a3d"/>
+        <polygon points="55,32 32,27 35,32 32,37" fill="#5d6b7c"/>
+        <polygon points="9,32 32,37 29,32 32,27" fill="#5d6b7c"/>
+        <circle cx="32" cy="32" r="2.6" fill="#fff" stroke="#1b2a3d" stroke-width="1.2"/>
+      </svg><i class="cn">উ</i><i class="cs">দ</i><i class="ce">পূ</i><i class="cw">প</i></span></div>
     <div class="spacer"></div>
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -55,6 +65,7 @@
   <script src="data/geo.js"></script>
   <script src="data/content.js"></script>
   <script src="data/trade.js"></script>
+  <script src="data/resources.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
