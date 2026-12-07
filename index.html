@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>বিশ্ব মানচিত্র — চাকরিপ্রার্থীদের জন্য</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="t1">বিশ্ব <b>মানচিত্র</b></span><span class="t2">বিসিএস ও সরকারি চাকরির প্রস্তুতি</span></div>
+    <div class="spacer"></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="text" placeholder="দেশ খুঁজুন (বাংলা বা English)" autocomplete="off">
+      <div class="results" id="qres"></div>
+    </div>
+    <div class="updated" id="updated"></div>
+  </header>
+
+  <div id="map"></div>
+
+  <aside class="leftpanel" id="lp">
+    <div class="lp-box">
+      <div class="lp-head">বিষয় নির্বাচন করুন<button id="lpToggle" title="প্যানেল লুকান">«</button></div>
+      <div class="lp-sub">একটি উপ-বিষয় বাছুন — মানচিত্রে শুধু সেটিই দেখাবে</div>
+      <nav class="tabs" id="tabs"></nav>
+    </div>
+    <div class="zoombtns">
+      <button id="zin" title="জুম ইন">+</button>
+      <button id="zout" title="জুম আউট">−</button>
+      <button id="zreset" class="wide" title="পুরো বিশ্ব দেখুন">পুরো বিশ্ব</button>
+      <button id="zbd" class="wide" title="বাংলাদেশে যান">বাংলাদেশ</button>
+    </div>
+  </aside>
+
+  <div class="legend" id="legend"></div>
+
+  <aside class="rightpanel" id="rp">
+    <div class="rp-head">
+      <div class="ttl"><div class="crumb" id="crumb"></div><h2 id="rpTitle"></h2><div class="en" id="rpEn"></div></div>
+      <button id="rpClose" title="বন্ধ করুন">×</button>
+    </div>
+    <div class="rp-body" id="rpBody"></div>
+  </aside>
+  <button class="showpanel" id="showPanel">◂ তথ্য প্যানেল</button>
+  <button class="showleft" id="showLeft">☰ বিষয় নির্বাচন</button>
+
+  <script src="lib/leaflet.js"></script>
+  <script src="lib/topojson-client.min.js"></script>
+  <script src="data/geo.js"></script>
+  <script src="data/content.js"></script>
+  <script src="data/trade.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
